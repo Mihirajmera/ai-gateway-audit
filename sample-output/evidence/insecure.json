@@ -141,6 +141,15 @@
           "check_id": "GWA-03",
           "deployment_id": "insecure",
           "exception": null,
+          "message": "Prompts are stored but maximum_spend_logs_retention_period is not set, so nothing deletes them.",
+          "recommendation": "Set general_settings.maximum_spend_logs_retention_period (for example \"30d\") to the period your retention policy allows.",
+          "setting": "general_settings.maximum_spend_logs_retention_period",
+          "severity": "medium"
+        },
+        {
+          "check_id": "GWA-03",
+          "deployment_id": "insecure",
+          "exception": null,
           "message": "Prompts and responses are sent to langfuse because turn_off_message_logging is not set.",
           "recommendation": "Set litellm_settings.turn_off_message_logging: true so callbacks receive metadata only, or document why each destination may hold message content.",
           "setting": "litellm_settings.turn_off_message_logging",

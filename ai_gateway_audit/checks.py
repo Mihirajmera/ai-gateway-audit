@@ -129,6 +129,14 @@ def prompts_in_logs(dep: Deployment) -> list[Finding]:
                            'gateway database, next to the spend records.',
                            'Turn it off. If you need content for debugging, log a sample, redact it, and set '
                            'a retention limit.', setting='general_settings.store_prompts_in_spend_logs'))
+        # LiteLLM's default is null: spend-log cleanup is off, so stored prompts are kept forever.
+        if not dep.general().get('maximum_spend_logs_retention_period'):
+            out.append(Finding('GWA-03', 'medium', dep.id,
+                               'Prompts are stored but maximum_spend_logs_retention_period is not set, so '
+                               'nothing deletes them.',
+                               'Set general_settings.maximum_spend_logs_retention_period (for example "30d") '
+                               'to the period your retention policy allows.',
+                               setting='general_settings.maximum_spend_logs_retention_period'))
     ls = dep.litellm()
     callbacks = sorted(set(_list(ls.get('success_callback')) + _list(ls.get('callbacks'))
                            + _list(ls.get('failure_callback'))) - METRICS_ONLY_CALLBACKS)
