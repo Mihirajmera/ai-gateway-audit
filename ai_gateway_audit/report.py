@@ -207,8 +207,12 @@ def write_oscal(results: list[Result], path: Path, as_of: date, collected: datet
     not-satisfied, but the exception is named in the finding's remarks."""
     path.parent.mkdir(parents=True, exist_ok=True)
     now = collected.isoformat()
-    observations, obs_by_dep = [], {}
+    observations, obs_by_dep, components = [], {}, []
     for dep, res in results:
+        components.append({
+            'uuid': str(uuid.uuid5(uuid.NAMESPACE_URL, 'ai-gateway:' + dep.folder)), 'type': 'service',
+            'title': dep.id, 'status': {'state': 'operational'},
+            'description': 'LiteLLM gateway deployment defined by ' + ', '.join(s.path for s in dep.sources) + '.'})
         oid = _uid(now, 'observation', dep.id)
         obs_by_dep[dep.id] = oid
         ev_path, digest = evidence[dep.id]
@@ -219,8 +223,7 @@ def write_oscal(results: list[Result], path: Path, as_of: date, collected: datet
             'description': f'{len(dep.sources)} files read, {len(found)} findings.',
             'methods': ['EXAMINE'],
             'types': ['finding' if found else 'control-objective'],
-            'subjects': [{'subject-uuid': str(uuid.uuid5(uuid.NAMESPACE_URL, 'ai-gateway:' + dep.folder)),
-                          'type': 'component', 'title': dep.id}],
+            'subjects': [{'subject-uuid': components[-1]['uuid'], 'type': 'component', 'title': dep.id}],
             'relevant-evidence': [{'href': f'../evidence/{ev_path.name}', 'description': 'Hashed gateway inventory',
                                    'props': [{'name': 'sha256', 'value': digest}]}],
             'collected': now,
@@ -242,7 +245,7 @@ def write_oscal(results: list[Result], path: Path, as_of: date, collected: datet
             'uuid': _uid(now, 'finding', ctl),
             'title': f'{ctl}: {", ".join(check_ids)}',
             'description': '; '.join(CONTROLS[c]['title'] for c in check_ids),
-            'target': {'type': 'objective-id', 'target-id': _oscal_id(ctl),
+            'target': {'type': 'objective-id', 'target-id': _oscal_id(ctl) + '_obj',   # the control's assessment objective in the catalog
                        'status': {'state': 'not-satisfied' if failing else 'satisfied'}},
             'related-observations': [{'observation-uuid': obs_by_dep[d]} for d in (failing or assessed)],
         }
@@ -250,21 +253,51 @@ def write_oscal(results: list[Result], path: Path, as_of: date, collected: datet
             finding['remarks'] = 'Reviewed exceptions: ' + '; '.join(excepted)
         oscal_findings.append(finding)
 
-    doc = {'assessment-results': {
-        'uuid': _uid(now, 'assessment-results'),
-        'metadata': {'title': 'AI gateway configuration audit', 'last-modified': now,
-                     'version': as_of.isoformat(), 'oscal-version': '1.1.2'},
-        'import-ap': {'href': '#'},
-        'results': [{
-            'uuid': _uid(now, 'result'),
-            'title': f'AI gateway audit as of {as_of.isoformat()}',
-            'description': 'Automated review of AI gateway configuration against tier-0 infrastructure controls.',
-            'start': now, 'end': now,
-            'reviewed-controls': {'control-selections': [
-                {'include-controls': [{'control-id': _oscal_id(c)} for c in sorted(by_control)]}]},
-            'observations': observations,
-            'findings': oscal_findings,
-        }],
-    }}
-    path.write_text(json.dumps(doc, indent=2) + '\n', encoding='utf-8', newline='\n')
+    write_plan_and_results(
+        path, lambda *p: _uid(now, *p), {'last-modified': now, 'version': as_of.isoformat()},
+        'AI gateway configuration audit', components, [_oscal_id(c) for c in sorted(by_control)],
+        'NIST SP 800-53 Rev. 5 catalog (OSCAL)', NIST_CATALOG,
+        'No system security plan was provided. The system in scope is the gateway deployments in '
+        'local-definitions, found in the scanned files.',
+        {'uuid': _uid(now, 'result'),
+         'title': f'AI gateway audit as of {as_of.isoformat()}',
+         'description': 'Automated review of AI gateway configuration against tier-0 infrastructure controls.',
+         'start': now, 'end': now, 'observations': observations, 'findings': oscal_findings})
     return path
+
+
+NIST_CATALOG = ('https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/'
+                'NIST_SP-800-53_rev5_catalog.json')
+
+
+def write_plan_and_results(path: Path, uid, meta: dict, title: str, components: list, control_ids: list,
+                           catalog_title: str, catalog_href: str, scope: str, result: dict) -> None:
+    """Write the results and an assessment plan next to them, so every reference resolves: import-ap
+    opens the plan, each observation subject is a component defined in both files, and the reviewed
+    controls link to the catalog their IDs come from."""
+    meta = {**meta, 'oscal-version': '1.1.2'}
+    catalog = {'uuid': uid('catalog'), 'title': catalog_title,
+               'rlinks': [{'href': catalog_href, 'media-type': 'application/json'}]}
+    scope_res = {'uuid': uid('scope'), 'title': 'Assessment scope', 'description': scope}
+    reviewed = {'links': [{'href': '#' + catalog['uuid'], 'rel': 'reference'}],
+                'control-selections': [{'include-controls': [{'control-id': c} for c in control_ids]}]}
+    plan = {'assessment-plan': {
+        'uuid': uid('assessment-plan'),
+        'metadata': {'title': title + ': plan', **meta},
+        'import-ssp': {'href': '#' + scope_res['uuid']},     # no SSP exists; the scope resource says so
+        'local-definitions': {'components': components},
+        'reviewed-controls': reviewed,
+        'assessment-subjects': [{'type': 'component', 'include-subjects': [
+            {'subject-uuid': c['uuid'], 'type': 'component'} for c in components]}],
+        'back-matter': {'resources': [catalog, scope_res]},
+    }}
+    doc = {'assessment-results': {
+        'uuid': uid('assessment-results'),
+        'metadata': {'title': title, **meta},
+        'import-ap': {'href': 'assessment-plan.json'},
+        'results': [{**result, 'local-definitions': {'components': components}, 'reviewed-controls': reviewed}],
+        'back-matter': {'resources': [catalog]},
+    }}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    for target, d in ((path.parent / 'assessment-plan.json', plan), (path, doc)):
+        target.write_text(json.dumps(d, indent=2) + '\n', encoding='utf-8', newline='\n')

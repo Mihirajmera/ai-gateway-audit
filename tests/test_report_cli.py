@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from datetime import date
@@ -57,7 +58,7 @@ def test_oscal_marks_failed_controls(tmp_path):
     doc = json.loads((out / 'oscal' / 'assessment-results.json').read_text(encoding='utf-8'))
     states = {f['target']['target-id']: f['target']['status']['state']
               for f in doc['assessment-results']['results'][0]['findings']}
-    assert states['ia-5.7'] == 'not-satisfied' and states['sc-23'] == 'not-satisfied'
+    assert states['ia-5.7_obj'] == 'not-satisfied' and states['sc-23_obj'] == 'not-satisfied'
 
 
 def write_exceptions(tmp_path, expires: str, **extra) -> Path:
@@ -109,3 +110,23 @@ def test_fail_on_gate(tmp_path):
 
 def test_nothing_to_scan(tmp_path):
     assert main(['scan', str(tmp_path)]) == 2
+
+
+def test_oscal_references_resolve(tmp_path):
+    """Schema-valid isn't enough: an importer must be able to follow every reference."""
+    out = tmp_path / 'audit'
+    main(['scan', str(EXAMPLES / 'insecure'), str(EXAMPLES / 'hardened'), '--out', str(out)])
+    folder = out / 'oscal'
+    ar = json.loads((folder / 'assessment-results.json').read_text(encoding='utf-8'))['assessment-results']
+    ap = json.loads((folder / ar['import-ap']['href']).read_text(encoding='utf-8'))['assessment-plan']
+    for doc in (ar, ap):
+        resources = {r['uuid'] for r in doc['back-matter']['resources']}
+        text = json.dumps(doc)
+        assert all(h[1:] in resources for h in re.findall(r'"href": "(#[^"]*)"', text))
+    result = ar['results'][0]
+    components = {c['uuid'] for c in result['local-definitions']['components']}
+    assert components == {c['uuid'] for c in ap['local-definitions']['components']}
+    subjects = {s['subject-uuid'] for o in result['observations'] for s in o.get('subjects', [])}
+    assert subjects and subjects <= components
+    controls = {c['control-id'] for c in result['reviewed-controls']['control-selections'][0]['include-controls']}
+    assert all(f['target']['target-id'].removesuffix('_obj') in controls for f in result['findings'])
