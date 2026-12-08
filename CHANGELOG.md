@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 (2026-12-07)
+
+- GWA-03: when `store_prompts_in_spend_logs` is on and `general_settings.maximum_spend_logs_retention_period` is not set, a second (medium) finding says nothing deletes the stored prompts. LiteLLM's default for that setting is null, which leaves spend-log cleanup off.
+- README: the tool has eleven checks, not ten.
+
 ## 0.1.0 (2026-11-11)
 
 First release.

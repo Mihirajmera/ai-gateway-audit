@@ -74,7 +74,14 @@ def test_prompts_in_spend_logs_and_callbacks(gateway):
     res = results(gateway, with_settings(general_settings={'store_prompts_in_spend_logs': True},
                                          litellm_settings={'success_callback': ['langfuse', 'prometheus']}))
     assert ids(res, 'GWA-03') == [('high', 'general_settings.store_prompts_in_spend_logs'),
+                                  ('medium', 'general_settings.maximum_spend_logs_retention_period'),
                                   ('medium', 'litellm_settings.turn_off_message_logging')]
+
+
+def test_stored_prompts_with_retention_period_drop_the_retention_finding(gateway):
+    res = results(gateway, with_settings(general_settings={'store_prompts_in_spend_logs': True,
+                                                           'maximum_spend_logs_retention_period': '30d'}))
+    assert ids(res, 'GWA-03') == [('high', 'general_settings.store_prompts_in_spend_logs')]
 
 
 def test_metrics_only_callbacks_and_message_logging_off_pass(gateway):

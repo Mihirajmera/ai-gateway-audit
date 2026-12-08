@@ -111,7 +111,7 @@
           {
             "uuid": "d740e2e8-b930-57ad-8bc2-acaa0f0d13b4",
             "title": "Configuration audit of insecure",
-            "description": "2 files read, 15 findings.",
+            "description": "2 files read, 16 findings.",
             "methods": [
               "EXAMINE"
             ],

@@ -11,7 +11,7 @@
 
 An AI gateway such as [LiteLLM](https://github.com/BerriAI/litellm) holds the API key for every model provider your company uses, and often every prompt and response that passes through it. On October 21, 2026, a compromised LiteLLM release shipped a payload that queried the gateway's credential tables directly ([analysis](https://mihirajmera.github.io/blog/the-ai-gateway-is-a-crown-jewel/)). Most teams still configure their gateway like a developer tool.
 
-`ai-gateway-audit` reads a gateway's configuration and deployment files, checks them against ten controls, and produces evidence an auditor can use: a reviewer report, a findings sheet, hashed evidence files and OSCAL assessment results. Findings can be accepted only through a reviewed exception with an owner and an expiry date.
+`ai-gateway-audit` reads a gateway's configuration and deployment files, checks them against eleven controls, and produces evidence an auditor can use: a reviewer report, a findings sheet, hashed evidence files and OSCAL assessment results. Findings can be accepted only through a reviewed exception with an owner and an expiry date.
 
 ```bash
 pip install ai-gateway-audit
@@ -121,7 +121,7 @@ flowchart LR
 |---|---|---|
 | GWA-01 | Provider credentials are not stored in plain text | `api_key: sk-...` in `config.yaml`; a password in `DATABASE_URL` |
 | GWA-02 | The proxy requires a master key that is not stored in plain text | no `master_key` at all, so the proxy is unauthenticated; or `master_key: sk-1234` |
-| GWA-03 | Prompts and responses are kept out of logs | `store_prompts_in_spend_logs: true`; Langfuse or S3 callbacks without `turn_off_message_logging` |
+| GWA-03 | Prompts and responses are kept out of logs | `store_prompts_in_spend_logs: true`, and no `maximum_spend_logs_retention_period` to delete them; Langfuse or S3 callbacks without `turn_off_message_logging` |
 | GWA-04 | Provider keys are not held in the gateway database | `store_model_in_db: true` with no key management system |
 | GWA-05 | The admin UI does not accept a shared environment login | `UI_PASSWORD` in Compose; `disable_env_credential_login` not set |
 | GWA-06 | Spend is capped globally and per key | no `max_budget`; keys can be minted without a budget |

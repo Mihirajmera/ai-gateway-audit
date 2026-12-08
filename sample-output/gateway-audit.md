@@ -1,11 +1,11 @@
 # AI Gateway Audit: 2026-10-12
 
-**2 gateway deployments**, **15 open findings** (7 high, 5 medium, 3 low).
+**2 gateway deployments**, **16 open findings** (7 high, 6 medium, 3 low).
 
 | Deployment | Sources | High | Medium | Low | Not assessed |
 |---|---|---:|---:|---:|---:|
 | [hardened](#hardened) | `hardened/config.yaml`, `hardened/docker-compose.yml` | 0 | 0 | 0 | 0 |
-| [insecure](#insecure) | `insecure/config.yaml`, `insecure/docker-compose.yml` | 7 | 5 | 3 | 0 |
+| [insecure](#insecure) | `insecure/config.yaml`, `insecure/docker-compose.yml` | 7 | 6 | 3 | 0 |
 
 ## Control results
 
@@ -60,6 +60,7 @@ No findings.
 | GWA-05 | high | UI_PASSWORD is written in plain text in `insecure/docker-compose.yml`. | Remove it, rotate it, and move admins to named accounts or SSO. | **open** |
 | GWA-08 | high | ssl_verify is off, so provider certificates aren't checked and anyone on the network path can read prompts and provider keys. | Remove ssl_verify: false. For a private CA, set ssl_verify to the CA bundle path. | **open** |
 | GWA-11 | high | Service `litellm` runs LiteLLM 1.94.0, affected by 2 high or critical advisories (0 critical) known as of 2026-11-11: GHSA-g5ff-637f-6q2m, CVE-2026-114612. First: internal_user_viewer can read any local file, including the master key, via vertex_ai_credentials. | Upgrade to 1.100.4 or later and pin it by digest. If anyone other than admins could sign in while this version ran, rotate the master key and provider keys after upgrading. | **open** |
+| GWA-03 | medium | Prompts are stored but maximum_spend_logs_retention_period is not set, so nothing deletes them. | Set general_settings.maximum_spend_logs_retention_period (for example "30d") to the period your retention policy allows. | **open** |
 | GWA-03 | medium | Prompts and responses are sent to langfuse because turn_off_message_logging is not set. | Set litellm_settings.turn_off_message_logging: true so callbacks receive metadata only, or document why each destination may hold message content. | **open** |
 | GWA-04 | medium | store_model_in_db is on and no key management system is configured, so provider keys added through the UI or API are stored in the gateway database. One query can read them all, which is what the October 2026 LiteLLM payload did. | Keep provider keys in a secret manager (general_settings.key_management_system) and reference them from the config, or restrict and monitor access to the credentials tables. | **open** |
 | GWA-05 | medium | The admin UI accepts the shared UI_USERNAME / UI_PASSWORD login (or the master key when UI_PASSWORD is unset), so admin actions can't be tied to a person. | Create named proxy_admin users or connect SSO, then set general_settings.disable_env_credential_login: true. | **open** |
