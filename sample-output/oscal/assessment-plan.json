@@ -1,0 +1,135 @@
+{
+  "assessment-plan": {
+    "uuid": "813fcfa6-7c71-5f9d-9e59-7a19211db2e6",
+    "metadata": {
+      "title": "AI gateway configuration audit: plan",
+      "last-modified": "2026-10-12T00:00:00+00:00",
+      "version": "2026-10-12",
+      "oscal-version": "1.1.2"
+    },
+    "import-ssp": {
+      "href": "#f202262d-be42-5270-81d4-6cedcceed1ec"
+    },
+    "local-definitions": {
+      "components": [
+        {
+          "uuid": "495e7bae-c8ae-5f7a-a181-4e9c5280b752",
+          "type": "service",
+          "title": "hardened",
+          "status": {
+            "state": "operational"
+          },
+          "description": "LiteLLM gateway deployment defined by hardened/config.yaml, hardened/docker-compose.yml."
+        },
+        {
+          "uuid": "503e0b65-3e84-53e9-9998-a651c6067314",
+          "type": "service",
+          "title": "insecure",
+          "status": {
+            "state": "operational"
+          },
+          "description": "LiteLLM gateway deployment defined by insecure/config.yaml, insecure/docker-compose.yml."
+        }
+      ]
+    },
+    "reviewed-controls": {
+      "links": [
+        {
+          "href": "#1460063a-07bf-567f-bc2a-eae2453df064",
+          "rel": "reference"
+        }
+      ],
+      "control-selections": [
+        {
+          "include-controls": [
+            {
+              "control-id": "ac-2"
+            },
+            {
+              "control-id": "ac-3"
+            },
+            {
+              "control-id": "au-3.3"
+            },
+            {
+              "control-id": "cm-2"
+            },
+            {
+              "control-id": "cm-7"
+            },
+            {
+              "control-id": "ia-2"
+            },
+            {
+              "control-id": "ia-5.7"
+            },
+            {
+              "control-id": "ra-5"
+            },
+            {
+              "control-id": "sc-12"
+            },
+            {
+              "control-id": "sc-23"
+            },
+            {
+              "control-id": "sc-28"
+            },
+            {
+              "control-id": "sc-5"
+            },
+            {
+              "control-id": "sc-6"
+            },
+            {
+              "control-id": "sc-8"
+            },
+            {
+              "control-id": "si-12"
+            },
+            {
+              "control-id": "si-2"
+            },
+            {
+              "control-id": "si-7"
+            }
+          ]
+        }
+      ]
+    },
+    "assessment-subjects": [
+      {
+        "type": "component",
+        "include-subjects": [
+          {
+            "subject-uuid": "495e7bae-c8ae-5f7a-a181-4e9c5280b752",
+            "type": "component"
+          },
+          {
+            "subject-uuid": "503e0b65-3e84-53e9-9998-a651c6067314",
+            "type": "component"
+          }
+        ]
+      }
+    ],
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "1460063a-07bf-567f-bc2a-eae2453df064",
+          "title": "NIST SP 800-53 Rev. 5 catalog (OSCAL)",
+          "rlinks": [
+            {
+              "href": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
+              "media-type": "application/json"
+            }
+          ]
+        },
+        {
+          "uuid": "f202262d-be42-5270-81d4-6cedcceed1ec",
+          "title": "Assessment scope",
+          "description": "No system security plan was provided. The system in scope is the gateway deployments in local-definitions, found in the scanned files."
+        }
+      ]
+    }
+  }
+}

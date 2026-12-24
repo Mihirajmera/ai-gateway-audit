@@ -8,7 +8,7 @@
       "oscal-version": "1.1.2"
     },
     "import-ap": {
-      "href": "#"
+      "href": "assessment-plan.json"
     },
     "results": [
       {
@@ -17,65 +17,6 @@
         "description": "Automated review of AI gateway configuration against tier-0 infrastructure controls.",
         "start": "2026-10-12T00:00:00+00:00",
         "end": "2026-10-12T00:00:00+00:00",
-        "reviewed-controls": {
-          "control-selections": [
-            {
-              "include-controls": [
-                {
-                  "control-id": "ac-2"
-                },
-                {
-                  "control-id": "ac-3"
-                },
-                {
-                  "control-id": "au-3.3"
-                },
-                {
-                  "control-id": "cm-2"
-                },
-                {
-                  "control-id": "cm-7"
-                },
-                {
-                  "control-id": "ia-2"
-                },
-                {
-                  "control-id": "ia-5.7"
-                },
-                {
-                  "control-id": "ra-5"
-                },
-                {
-                  "control-id": "sc-12"
-                },
-                {
-                  "control-id": "sc-23"
-                },
-                {
-                  "control-id": "sc-28"
-                },
-                {
-                  "control-id": "sc-5"
-                },
-                {
-                  "control-id": "sc-6"
-                },
-                {
-                  "control-id": "sc-8"
-                },
-                {
-                  "control-id": "si-12"
-                },
-                {
-                  "control-id": "si-2"
-                },
-                {
-                  "control-id": "si-7"
-                }
-              ]
-            }
-          ]
-        },
         "observations": [
           {
             "uuid": "07441e9a-5079-54cc-9685-ec79f8db5db0",
@@ -147,7 +88,7 @@
             "description": "The admin UI does not accept a shared environment login",
             "target": {
               "type": "objective-id",
-              "target-id": "ac-2",
+              "target-id": "ac-2_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -164,7 +105,7 @@
             "description": "The proxy requires a master key that is not stored in plain text",
             "target": {
               "type": "objective-id",
-              "target-id": "ac-3",
+              "target-id": "ac-3_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -181,7 +122,7 @@
             "description": "Prompts and responses are kept out of logs",
             "target": {
               "type": "objective-id",
-              "target-id": "au-3.3",
+              "target-id": "au-3.3_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -198,7 +139,7 @@
             "description": "The gateway image is pinned by digest",
             "target": {
               "type": "objective-id",
-              "target-id": "cm-2",
+              "target-id": "cm-2_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -215,7 +156,7 @@
             "description": "Interactive API documentation is disabled; Request and upload sizes are limited",
             "target": {
               "type": "objective-id",
-              "target-id": "cm-7",
+              "target-id": "cm-7_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -232,7 +173,7 @@
             "description": "The proxy requires a master key that is not stored in plain text; The admin UI does not accept a shared environment login",
             "target": {
               "type": "objective-id",
-              "target-id": "ia-2",
+              "target-id": "ia-2_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -249,7 +190,7 @@
             "description": "Provider credentials are not stored in plain text; The proxy requires a master key that is not stored in plain text",
             "target": {
               "type": "objective-id",
-              "target-id": "ia-5.7",
+              "target-id": "ia-5.7_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -266,7 +207,7 @@
             "description": "The gateway runs a LiteLLM release with no known high or critical advisory",
             "target": {
               "type": "objective-id",
-              "target-id": "ra-5",
+              "target-id": "ra-5_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -283,7 +224,7 @@
             "description": "Provider keys are not held in the gateway database",
             "target": {
               "type": "objective-id",
-              "target-id": "sc-12",
+              "target-id": "sc-12_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -300,7 +241,7 @@
             "description": "TLS certificates are verified on calls to providers",
             "target": {
               "type": "objective-id",
-              "target-id": "sc-23",
+              "target-id": "sc-23_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -317,7 +258,7 @@
             "description": "Provider credentials are not stored in plain text; Provider keys are not held in the gateway database",
             "target": {
               "type": "objective-id",
-              "target-id": "sc-28",
+              "target-id": "sc-28_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -334,7 +275,7 @@
             "description": "Request and upload sizes are limited",
             "target": {
               "type": "objective-id",
-              "target-id": "sc-5",
+              "target-id": "sc-5_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -351,7 +292,7 @@
             "description": "Spend is capped globally and per key",
             "target": {
               "type": "objective-id",
-              "target-id": "sc-6",
+              "target-id": "sc-6_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -368,7 +309,7 @@
             "description": "TLS certificates are verified on calls to providers",
             "target": {
               "type": "objective-id",
-              "target-id": "sc-8",
+              "target-id": "sc-8_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -385,7 +326,7 @@
             "description": "Prompts and responses are kept out of logs",
             "target": {
               "type": "objective-id",
-              "target-id": "si-12",
+              "target-id": "si-12_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -402,7 +343,7 @@
             "description": "The gateway runs a LiteLLM release with no known high or critical advisory",
             "target": {
               "type": "objective-id",
-              "target-id": "si-2",
+              "target-id": "si-2_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -419,7 +360,7 @@
             "description": "The gateway image is pinned by digest",
             "target": {
               "type": "objective-id",
-              "target-id": "si-7",
+              "target-id": "si-7_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -430,8 +371,109 @@
               }
             ]
           }
-        ]
+        ],
+        "local-definitions": {
+          "components": [
+            {
+              "uuid": "495e7bae-c8ae-5f7a-a181-4e9c5280b752",
+              "type": "service",
+              "title": "hardened",
+              "status": {
+                "state": "operational"
+              },
+              "description": "LiteLLM gateway deployment defined by hardened/config.yaml, hardened/docker-compose.yml."
+            },
+            {
+              "uuid": "503e0b65-3e84-53e9-9998-a651c6067314",
+              "type": "service",
+              "title": "insecure",
+              "status": {
+                "state": "operational"
+              },
+              "description": "LiteLLM gateway deployment defined by insecure/config.yaml, insecure/docker-compose.yml."
+            }
+          ]
+        },
+        "reviewed-controls": {
+          "links": [
+            {
+              "href": "#1460063a-07bf-567f-bc2a-eae2453df064",
+              "rel": "reference"
+            }
+          ],
+          "control-selections": [
+            {
+              "include-controls": [
+                {
+                  "control-id": "ac-2"
+                },
+                {
+                  "control-id": "ac-3"
+                },
+                {
+                  "control-id": "au-3.3"
+                },
+                {
+                  "control-id": "cm-2"
+                },
+                {
+                  "control-id": "cm-7"
+                },
+                {
+                  "control-id": "ia-2"
+                },
+                {
+                  "control-id": "ia-5.7"
+                },
+                {
+                  "control-id": "ra-5"
+                },
+                {
+                  "control-id": "sc-12"
+                },
+                {
+                  "control-id": "sc-23"
+                },
+                {
+                  "control-id": "sc-28"
+                },
+                {
+                  "control-id": "sc-5"
+                },
+                {
+                  "control-id": "sc-6"
+                },
+                {
+                  "control-id": "sc-8"
+                },
+                {
+                  "control-id": "si-12"
+                },
+                {
+                  "control-id": "si-2"
+                },
+                {
+                  "control-id": "si-7"
+                }
+              ]
+            }
+          ]
+        }
       }
-    ]
+    ],
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "1460063a-07bf-567f-bc2a-eae2453df064",
+          "title": "NIST SP 800-53 Rev. 5 catalog (OSCAL)",
+          "rlinks": [
+            {
+              "href": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
+              "media-type": "application/json"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

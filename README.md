@@ -154,7 +154,8 @@ Outputs in `audit/`:
 | `gateway-audit.md` | The reviewer: control results, every finding with a fix, and a sign-off block |
 | `findings.csv` | Tracking remediation: one row per finding, with owner and due-date columns |
 | `evidence/<deployment>.json` | The auditor: SHA-256 of every file read, the redacted settings, and a hash over both |
-| `oscal/assessment-results.json` | GRC tooling: OSCAL 1.1.2, one finding per NIST 800-53 control |
+| `oscal/assessment-results.json` | GRC tooling: OSCAL 1.1.2, one finding per NIST 800-53 control objective |
+| `oscal/assessment-plan.json` | The plan the results import: the deployments in scope as components, the reviewed controls, and a link to the NIST SP 800-53 Rev. 5 catalog they come from |
 
 ### Reviewed exceptions
 
